@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="todo.css">
+</head>
+<body>
+    <div class="app">
+        <div class="card">
+            <header class="card-header">
+                <div class="header-icon" aria-hidden="true">✓</div>
+                <h1>Task Manager</h1>
+                <p class="subtitle">Stay organized, one task at a time</p>
+            </header>
+
+            <form class="task-form" onsubmit="addTask(event)">
+                <input
+                    class="task-input"
+                    type="text"
+                    id="task"
+                    placeholder="What needs to be done?"
+                    autocomplete="off"
+                >
+                <button type="submit" class="add-btn">
+                    <span class="add-btn-text">Add</span>
+                    <span class="add-btn-icon" aria-hidden="true">+</span>
+                </button>
+            </form>
+
+            <div class="todo-list">
+                <ul id="list" class="task-list"></ul>
+                <p id="empty-state" class="empty-state">No tasks yet. Add one above!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addTask(event) {
+            if (event) event.preventDefault();
+
+            const input = document.getElementById("task");
+            const task = input.value.trim();
+
+            if (task === "") {
+                input.classList.add("shake");
+                setTimeout(() => input.classList.remove("shake"), 400);
+                return;
+            }
+
+            const li = document.createElement("li");
+            li.className = "task-item";
+            li.innerHTML = `
+                <span class="task-checkbox" onclick="toggleTask(this)" aria-hidden="true"></span>
+                <span class="task-text">${escapeHtml(task)}</span>
+                <button type="button" class="delete-btn" onclick="removeTask(this)" aria-label="Delete task">×</button>
+            `;
+
+            document.getElementById("list").appendChild(li);
+            updateEmptyState();
+            input.value = "";
+            input.focus();
+        }
+
+        function toggleTask(checkbox) {
+            checkbox.closest(".task-item").classList.toggle("completed");
+        }
+
+        function removeTask(btn) {
+            btn.closest(".task-item").remove();
+            updateEmptyState();
+        }
+
+        function updateEmptyState() {
+            const list = document.getElementById("list");
+            const empty = document.getElementById("empty-state");
+            empty.style.display = list.children.length === 0 ? "block" : "none";
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        updateEmptyState();
+    </script>
+</body>
+</html>
